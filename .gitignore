@@ -30,3 +30,4 @@ htmlcov/
 *.swp
 *.swo
 .DS_Store
+.aider*
