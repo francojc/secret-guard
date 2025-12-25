@@ -41,6 +41,7 @@ Phase 6: Testing & Documentation
 - Virtual environment tool (venv or conda)
 
 **Setup Steps**:
+
 ```bash
 # Clone/create repository
 mkdir secret-guard && cd secret-guard
@@ -67,7 +68,7 @@ Before starting Phase 1:
 - [x] Virtual environment activated (.venv/)
 - [x] Core dependencies installed (86 packages)
 - [x] Code editor configured with Python linting
-- [x] `audited_plan.md` reviewed and understood
+- [x] `conceptual_plan.md` reviewed and understood
 - [x] Project scaffold structure understood
 
 ## Project Status
@@ -185,6 +186,7 @@ Ready to begin **Phase 2: Key Management**:
    - Files: `pyproject.toml`
    - Action: Define package metadata, dependencies, entry points
    - Dependencies:
+
      ```toml
      [project]
      name = "secret-guard"
@@ -233,6 +235,7 @@ Ready to begin **Phase 2: Key Management**:
    - Files: `src/core/scanner.py`
    - Dependencies: None
    - Implementation:
+
      ```python
      class FileScanner:
          def __init__(self, config: Config):
@@ -260,6 +263,7 @@ Ready to begin **Phase 2: Key Management**:
 2. **Implement FileInfo data class**
    - Files: `src/core/scanner.py`
    - Implementation:
+
      ```python
      @dataclass
      class FileInfo:
@@ -274,6 +278,7 @@ Ready to begin **Phase 2: Key Management**:
    - Files: `src/utils/encoding.py`
    - Dependencies: `chardet`
    - Implementation:
+
      ```python
      def detect_encoding(filepath: str) -> str:
          """Detect file encoding, returns 'utf-8' or detected encoding"""
@@ -307,6 +312,7 @@ Ready to begin **Phase 2: Key Management**:
 1. **Create Pattern data structures**
    - Files: `src/patterns/builtin.py`
    - Implementation:
+
      ```python
      @dataclass
      class Pattern:
@@ -328,6 +334,7 @@ Ready to begin **Phase 2: Key Management**:
 2. **Implement PatternRegistry**
    - Files: `src/patterns/registry.py`
    - Implementation:
+
      ```python
      class PatternRegistry:
          def __init__(self):
@@ -347,6 +354,7 @@ Ready to begin **Phase 2: Key Management**:
 3. **Implement entropy calculation**
    - Files: `src/patterns/entropy.py`
    - Implementation:
+
      ```python
      def calculate_entropy(text: str) -> float:
          """Shannon entropy calculation"""
@@ -368,6 +376,7 @@ Ready to begin **Phase 2: Key Management**:
    - Files: `src/core/detector.py`
    - Dependencies: Requires PatternRegistry, entropy module
    - Implementation:
+
      ```python
      class SecretDetector:
          def __init__(self, pattern_registry: PatternRegistry):
@@ -396,6 +405,7 @@ Ready to begin **Phase 2: Key Management**:
 5. **Create Detection data class**
    - Files: `src/core/detector.py`
    - Implementation:
+
      ```python
      @dataclass
      class Detection:
@@ -441,6 +451,7 @@ Ready to begin **Phase 2: Key Management**:
    - Files: `src/core/file_locker.py`
    - Dependencies: `filelock`
    - Implementation:
+
      ```python
      class FileLocker:
          def __init__(self, timeout: int = 30):
@@ -465,6 +476,7 @@ Ready to begin **Phase 2: Key Management**:
 2. **Implement atomic write utilities**
    - Files: `src/utils/file_utils.py`
    - Implementation:
+
      ```python
      def atomic_write(filepath: str, content: str,
                      encoding: str = 'utf-8'):
@@ -492,6 +504,7 @@ Ready to begin **Phase 2: Key Management**:
 3. **Implement TransactionLog**
    - Files: `src/core/transaction_log.py`
    - Implementation:
+
      ```python
      class TransactionLog:
          def __init__(self, log_path: str):
@@ -546,6 +559,7 @@ Ready to begin **Phase 2: Key Management**:
    - Files: `src/core/transaction_log.py`
    - Method: `recover_from_crash()`
    - Implementation:
+
      ```python
      def recover_from_crash(self) -> RecoveryResult:
          """Recover from incomplete transactions"""
@@ -600,6 +614,7 @@ Ready to begin **Phase 2: Key Management**:
 1. **Create Parser base class**
    - Files: `src/parsers/base.py`
    - Implementation:
+
      ```python
      class Parser(ABC):
          @abstractmethod
@@ -625,6 +640,7 @@ Ready to begin **Phase 2: Key Management**:
    - Files: `src/parsers/env_parser.py`
    - Dependencies: `python-dotenv`
    - Implementation:
+
      ```python
      class EnvParser(Parser):
          def parse(self, content: str) -> ParsedContent:
@@ -647,6 +663,7 @@ Ready to begin **Phase 2: Key Management**:
    - Files: `src/parsers/yaml_parser.py`
    - Dependencies: `pyyaml`
    - Implementation:
+
      ```python
      class YamlParser(Parser):
          def parse(self, content: str) -> ParsedContent:
@@ -666,6 +683,7 @@ Ready to begin **Phase 2: Key Management**:
 4. **Implement JsonParser**
    - Files: `src/parsers/json_parser.py`
    - Implementation:
+
      ```python
      class JsonParser(Parser):
          def parse(self, content: str) -> ParsedContent:
@@ -715,6 +733,7 @@ Ready to begin **Phase 2: Key Management**:
 **Tasks**:
 
 1. **Run comprehensive unit tests**
+
    ```bash
    pytest tests/unit/ -v --cov=src/core --cov=src/parsers --cov=src/patterns
    ```
@@ -765,6 +784,7 @@ Ready to begin **Phase 2: Key Management**:
 1. **Create KeyManager interface**
    - Files: `src/storage/keyring.py`
    - Implementation:
+
      ```python
      class KeyManager(ABC):
          @abstractmethod
@@ -788,6 +808,7 @@ Ready to begin **Phase 2: Key Management**:
    - Files: `src/storage/keyring.py`
    - Dependencies: `keyring` library
    - Implementation:
+
      ```python
      class KeyringBackend(KeyManager):
          def __init__(self):
@@ -812,6 +833,7 @@ Ready to begin **Phase 2: Key Management**:
 3. **Implement FileBackend**
    - Files: `src/storage/file_backend.py`
    - Implementation:
+
      ```python
      class FileBackend(KeyManager):
          def __init__(self, storage_path: str, password: str):
@@ -837,6 +859,7 @@ Ready to begin **Phase 2: Key Management**:
    - Files: `src/storage/keyring.py`
    - Purpose: For CI/CD environments only
    - Implementation:
+
      ```python
      class EnvBackend(KeyManager):
          def load_key(self, key_id: str) -> bytes:
@@ -856,6 +879,7 @@ Ready to begin **Phase 2: Key Management**:
    - Files: `src/storage/keyring.py`
    - Function: `get_key_manager(config: Config) -> KeyManager`
    - Implementation:
+
      ```python
      def get_key_manager(config: Config) -> KeyManager:
          """Select key manager based on config and availability"""
@@ -907,6 +931,7 @@ Ready to begin **Phase 2: Key Management**:
 1. **Implement PBKDF2 key derivation**
    - Files: `src/utils/crypto.py`
    - Implementation:
+
      ```python
      def derive_key(password: str, salt: bytes,
                    iterations: int = 100000) -> bytes:
@@ -927,6 +952,7 @@ Ready to begin **Phase 2: Key Management**:
 2. **Implement key generation**
    - Files: `src/utils/crypto.py`
    - Implementation:
+
      ```python
      def generate_encryption_key() -> bytes:
          """Generate random 32-byte encryption key"""
@@ -955,6 +981,7 @@ Ready to begin **Phase 2: Key Management**:
 1. **Implement KeyRecoveryManager**
    - Files: `src/storage/recovery.py`
    - Implementation:
+
      ```python
      class KeyRecoveryManager:
          def __init__(self, backup_path: str):
@@ -1022,6 +1049,7 @@ Ready to begin **Phase 2: Key Management**:
    - Files: `src/storage/keyring.py`
    - Method: `rotate_key()`
    - Implementation:
+
      ```python
      def rotate_encryption_key(key_manager: KeyManager,
                               session_manager: SessionManager,
@@ -1082,6 +1110,7 @@ Ready to begin **Phase 2: Key Management**:
 **Tasks**:
 
 1. **Run unit tests**
+
    ```bash
    pytest tests/unit/test_keyring.py tests/unit/test_recovery.py -v
    ```
@@ -1126,6 +1155,7 @@ Ready to begin **Phase 2: Key Management**:
 1. **Implement encryption functions**
    - Files: `src/utils/crypto.py`
    - Implementation:
+
      ```python
      def encrypt_aes_gcm(plaintext: bytes, key: bytes) -> bytes:
          """Encrypt with AES-256-GCM"""
@@ -1153,6 +1183,7 @@ Ready to begin **Phase 2: Key Management**:
    - Files: `src/core/encryptor.py`
    - Dependencies: Phase 2 (KeyManager)
    - Implementation:
+
      ```python
      class Encryptor:
          def __init__(self, key_manager: KeyManager):
@@ -1240,6 +1271,7 @@ Ready to begin **Phase 2: Key Management**:
 1. **Implement Session data class**
    - Files: `src/core/session.py`
    - Implementation:
+
      ```python
      @dataclass
      class Session:
@@ -1254,6 +1286,7 @@ Ready to begin **Phase 2: Key Management**:
    - Files: `src/core/session.py`
    - Dependencies: TransactionLog (Phase 1)
    - Implementation:
+
      ```python
      class SessionManager:
          def __init__(self, storage_path: str,
@@ -1368,6 +1401,7 @@ Ready to begin **Phase 2: Key Management**:
 1. **Implement BackupManager**
    - Files: `src/storage/backup.py`
    - Implementation:
+
      ```python
      class BackupManager:
          def __init__(self, backup_path: str, key_manager: KeyManager):
@@ -1432,6 +1466,7 @@ Ready to begin **Phase 2: Key Management**:
 1. **Implement protect command**
    - Files: `src/commands/protect.py`
    - Implementation:
+
      ```python
      @click.command()
      @click.argument('paths', nargs=-1, type=click.Path(exists=True))
@@ -1530,6 +1565,7 @@ Ready to begin **Phase 2: Key Management**:
 1. **Implement restore command**
    - Files: `src/commands/restore.py`
    - Implementation:
+
      ```python
      @click.command()
      @click.argument('paths', nargs=-1)
@@ -1677,6 +1713,7 @@ Ready to begin **Phase 2: Key Management**:
    - Files: `src/interactive/review.py`
    - Dependencies: `questionary`, `rich`
    - Implementation:
+
      ```python
      class InteractiveReviewer:
          def review_detections(self,
@@ -1766,6 +1803,7 @@ Ready to begin **Phase 2: Key Management**:
 1. **Implement AllowlistManager**
    - Files: `src/core/allowlist.py`
    - Implementation:
+
      ```python
      class AllowlistManager:
          def __init__(self, storage_path: str):
@@ -1853,6 +1891,7 @@ Ready to begin **Phase 2: Key Management**:
 1. **Implement allowlist commands**
    - Files: `src/commands/allowlist.py`
    - Commands:
+
      ```python
      @click.group()
      def allowlist():
@@ -1909,6 +1948,7 @@ Ready to begin **Phase 2: Key Management**:
    - Files: `src/core/detector.py`
    - Changes: Add allowlist parameter, filter detections
    - Implementation:
+
      ```python
      class SecretDetector:
          def __init__(self, pattern_registry: PatternRegistry,
@@ -2018,6 +2058,7 @@ Ready to begin **Phase 2: Key Management**:
 6. **Implement main CLI entry point**
    - Files: `src/cli.py`
    - Implementation:
+
      ```python
      @click.group()
      @click.version_option()
@@ -2060,6 +2101,7 @@ Ready to begin **Phase 2: Key Management**:
 1. **Implement Config class**
    - Files: `src/core/config.py`
    - Implementation:
+
      ```python
      @dataclass
      class Config:
@@ -2115,6 +2157,7 @@ Ready to begin **Phase 2: Key Management**:
 1. **Implement JsonReporter**
    - Files: `src/reporters/json_reporter.py`
    - Implementation:
+
      ```python
      class JsonReporter:
          def generate_report(self, detections: List[Detection],
@@ -2195,6 +2238,7 @@ Ready to begin **Phase 2: Key Management**:
 1. **Implement streaming file reader**
    - Files: `src/utils/file_utils.py`
    - Implementation:
+
      ```python
      def stream_file(filepath: str,
                     chunk_size: int = 65536) -> Iterator[str]:
@@ -2337,6 +2381,7 @@ Ready to begin **Phase 2: Key Management**:
 1. **Create benchmark suite**
    - Files: `tests/performance/benchmarks.py`
    - Implementation:
+
      ```python
      def benchmark_scan_large_codebase():
          """Benchmark scanning 10K files"""
@@ -2607,7 +2652,7 @@ CLI (main entry point)
 
 ### Next Steps After v1.0
 
-Refer to "Future Considerations" in `audited_plan.md`:
+Refer to "Future Considerations" in `conceptual_plan.md`:
 
 - Pattern auto-updates
 - Security audit by third party
