@@ -34,6 +34,7 @@ Phase 6: Testing & Documentation
 ### Development Environment Setup
 
 **Prerequisites**:
+
 - Python 3.9 or higher
 - Git
 - System keyring access (for testing keyring backend)
@@ -94,6 +95,7 @@ Before starting Phase 1:
 All Phase 1 components have been successfully implemented and tested:
 
 **1.1 Project Setup** ✓
+
 - Directory structure created (src/secret_guard/, tests/, docs/)
 - pyproject.toml configured with all dependencies
 - .gitignore created
@@ -101,6 +103,7 @@ All Phase 1 components have been successfully implemented and tested:
 - Virtual environment created and 86 packages installed
 
 **1.2 File Scanner** ✓
+
 - FileScanner class with pathspec-based pattern matching
 - FileInfo data class for metadata
 - Binary file detection
@@ -108,6 +111,7 @@ All Phase 1 components have been successfully implemented and tested:
 - .gitignore pattern respect
 
 **1.3 Pattern Detection** ✓
+
 - 16 built-in patterns (AWS, GitHub, API keys, database URLs, etc.)
 - PatternRegistry with regex matching
 - Shannon entropy calculation
@@ -115,12 +119,14 @@ All Phase 1 components have been successfully implemented and tested:
 - Base64/hex detection utilities
 
 **1.4 File Safety Infrastructure** ✓
+
 - FileLocker with cross-platform file locking
 - Atomic write operations (never corrupts files)
 - TransactionLog for crash safety
 - Recovery from incomplete transactions
 
 **1.5 Basic Parsers** ✓
+
 - Parser base class (abstract)
 - EnvParser for .env files
 - YamlParser for YAML files
@@ -128,6 +134,7 @@ All Phase 1 components have been successfully implemented and tested:
 - GenericParser as fallback
 
 **1.6 Testing & Validation** ✓
+
 - Integration test suite created
 - All tests passing:
   - ✓ Pattern registry (16 patterns loaded)
@@ -146,6 +153,7 @@ All Phase 1 components have been successfully implemented and tested:
 #### Next Steps
 
 Ready to begin **Phase 2: Key Management**:
+
 - [ ] Implement KeyManager interface (2.1)
 - [ ] Implement KeyringBackend (2.1)
 - [ ] Implement FileBackend (2.1)
@@ -208,6 +216,7 @@ Ready to begin **Phase 2: Key Management**:
    - Validation: `from secret_guard.core import config` works
 
 **Acceptance Criteria**:
+
 - Project installs without errors
 - All package imports resolve
 - Dependencies installed correctly
@@ -274,6 +283,7 @@ Ready to begin **Phase 2: Key Management**:
      ```
 
 **Acceptance Criteria**:
+
 - Scanner finds all `.env`, `.yml`, `.json` files in test directory
 - Excludes `node_modules/`, `.git/`, `dist/` correctly
 - Handles nested directories
@@ -281,6 +291,7 @@ Ready to begin **Phase 2: Key Management**:
 - Respects .gitignore patterns
 
 **Testing Requirements**:
+
 - Unit tests: Pattern matching, file filtering
 - Test fixtures: Sample directory tree with various file types
 - Edge cases: Empty directories, symlinks, permission errors
@@ -399,6 +410,7 @@ Ready to begin **Phase 2: Key Management**:
      ```
 
 **Acceptance Criteria**:
+
 - Detects all built-in secret patterns correctly
 - Entropy calculation matches Shannon entropy formula
 - High-entropy strings (e.g., base64) are detected
@@ -406,12 +418,14 @@ Ready to begin **Phase 2: Key Management**:
 - Pattern matching is case-sensitive where appropriate
 
 **Testing Requirements**:
+
 - Unit tests: Each pattern tested individually
 - Entropy tests: Property-based testing with hypothesis
 - Test fixtures: Sample secrets for each pattern type
 - Performance: < 100ms to scan 10,000 lines
 
 **Test Files**:
+
 - `tests/unit/test_detector.py`
 - `tests/unit/test_patterns.py`
 - `tests/unit/test_entropy.py`
@@ -556,6 +570,7 @@ Ready to begin **Phase 2: Key Management**:
      ```
 
 **Acceptance Criteria**:
+
 - File locking prevents concurrent writes to same file
 - Atomic writes never leave files in corrupted state
 - Transaction log records all operations correctly
@@ -563,12 +578,14 @@ Ready to begin **Phase 2: Key Management**:
 - Works across platforms (Unix, Windows)
 
 **Testing Requirements**:
+
 - Unit tests: Locking, atomic writes, log parsing
 - Integration tests: Simulated crashes at various points
 - Concurrent access tests: Multiple processes/threads
 - Platform tests: Test on both Unix and Windows
 
 **Test Files**:
+
 - `tests/unit/test_file_locker.py`
 - `tests/unit/test_file_utils.py`
 - `tests/unit/test_transaction_log.py`
@@ -670,6 +687,7 @@ Ready to begin **Phase 2: Key Management**:
    - Implementation: Line-by-line regex replacement
 
 **Acceptance Criteria**:
+
 - Each parser correctly parses its format
 - Secrets can be replaced while preserving file structure
 - Comments preserved in .env and YAML
@@ -677,12 +695,14 @@ Ready to begin **Phase 2: Key Management**:
 - Context extraction works for variable names
 
 **Testing Requirements**:
+
 - Unit tests: Each parser with sample files
 - Test fixtures: Valid and invalid files for each format
 - Round-trip tests: Parse → replace → output matches expected
 - Edge cases: Empty files, malformed syntax, special characters
 
 **Test Files**:
+
 - `tests/unit/test_parsers.py`
 - `tests/fixtures/sample.env`
 - `tests/fixtures/sample.yml`
@@ -720,6 +740,7 @@ Ready to begin **Phase 2: Key Management**:
    - [ ] Crash recovery restores files
 
 **Success Criteria**:
+
 - All unit tests pass with >90% coverage
 - Integration tests pass
 - Performance targets met
@@ -857,6 +878,7 @@ Ready to begin **Phase 2: Key Management**:
      ```
 
 **Acceptance Criteria**:
+
 - Keyring backend works on macOS, Linux, Windows
 - File backend encrypts keys with password
 - Environment backend reads from environment variables
@@ -864,12 +886,14 @@ Ready to begin **Phase 2: Key Management**:
 - All backends implement common interface
 
 **Testing Requirements**:
+
 - Unit tests: Each backend individually
 - Integration tests: Backend switching
 - Platform tests: Keyring on multiple OS
 - Security tests: Verify encryption of file backend
 
 **Test Files**:
+
 - `tests/unit/test_keyring.py`
 - `tests/unit/test_file_backend.py`
 - `tests/integration/test_key_backends.py`
@@ -910,11 +934,13 @@ Ready to begin **Phase 2: Key Management**:
      ```
 
 **Acceptance Criteria**:
+
 - Key derivation produces deterministic output for same input
 - Salt generation produces different values each time
 - Keys are 32 bytes (256 bits) for AES-256
 
 **Testing Requirements**:
+
 - Unit tests: Deterministic derivation
 - Property tests: Same input → same output
 
@@ -972,12 +998,14 @@ Ready to begin **Phase 2: Key Management**:
      ```
 
 **Acceptance Criteria**:
+
 - Emergency backup creates encrypted file
 - Recovery with correct password succeeds
 - Recovery with wrong password fails
 - Backup file has strict permissions (0600)
 
 **Testing Requirements**:
+
 - Unit tests: Backup creation, recovery
 - Security tests: Wrong password handling
 - Edge cases: Missing backup file
@@ -1034,12 +1062,14 @@ Ready to begin **Phase 2: Key Management**:
      ```
 
 **Acceptance Criteria**:
+
 - New key is generated randomly
 - All sessions re-encrypted with new key
 - Old key retained for configured period
 - Emergency backup updated
 
 **Testing Requirements**:
+
 - Integration test: Full rotation cycle
 - Validation: Sessions still decryptable after rotation
 
@@ -1073,6 +1103,7 @@ Ready to begin **Phase 2: Key Management**:
    - [ ] Key rotation completes successfully
 
 **Success Criteria**:
+
 - All tests pass
 - Keys are securely stored in all backends
 - Recovery mechanism tested and working
@@ -1186,12 +1217,14 @@ Ready to begin **Phase 2: Key Management**:
      ```
 
 **Acceptance Criteria**:
+
 - Encryption produces different ciphertext each time (due to nonce)
 - Decryption returns original plaintext
 - GCM provides authenticated encryption
 - Works with Unicode text
 
 **Testing Requirements**:
+
 - Unit tests: Encrypt/decrypt roundtrips
 - Property tests: Any string encrypts and decrypts correctly
 - Security tests: Ciphertext changes with same plaintext
@@ -1312,12 +1345,14 @@ Ready to begin **Phase 2: Key Management**:
      ```
 
 **Acceptance Criteria**:
+
 - Sessions are created with unique IDs
 - Mappings are encrypted before storage
 - Session validation detects missing/modified files
 - Session repair uses transaction logs
 
 **Testing Requirements**:
+
 - Unit tests: Session CRUD operations
 - Integration tests: Multi-file sessions
 - Validation tests: Detect corrupted sessions
@@ -1375,12 +1410,14 @@ Ready to begin **Phase 2: Key Management**:
      ```
 
 **Acceptance Criteria**:
+
 - Backups are created before any file modification
 - Backups are encrypted
 - Backups can be restored correctly
 - Old backups are cleaned up
 
 **Testing Requirements**:
+
 - Unit tests: Backup creation, restoration
 - Integration tests: Backup during protect operation
 
@@ -1470,6 +1507,7 @@ Ready to begin **Phase 2: Key Management**:
      ```
 
 **Acceptance Criteria**:
+
 - Command accepts file paths and directories
 - Creates backups before modification
 - Replaces secrets with placeholders
@@ -1477,6 +1515,7 @@ Ready to begin **Phase 2: Key Management**:
 - Uses transaction log for crash safety
 
 **Testing Requirements**:
+
 - Integration tests: Full protect workflow
 - CLI tests: Command argument parsing
 
@@ -1542,12 +1581,14 @@ Ready to begin **Phase 2: Key Management**:
      ```
 
 **Acceptance Criteria**:
+
 - Restores secrets correctly
 - Validates session before restore
 - Handles missing/modified files gracefully
 - Marks session as complete
 
 **Testing Requirements**:
+
 - Integration tests: Protect → restore roundtrip
 - Validation: Original content matches restored
 
@@ -1571,11 +1612,13 @@ Ready to begin **Phase 2: Key Management**:
    - Recovery actions validated
 
 **Acceptance Criteria**:
+
 - Recovery detects incomplete transactions
 - Files restored to consistent state
 - No data loss after recovery
 
 **Testing Requirements**:
+
 - Integration tests: Simulated crashes
 - Validation: File integrity after recovery
 
@@ -1609,6 +1652,7 @@ Ready to begin **Phase 2: Key Management**:
    - [ ] Session repair works
 
 **Success Criteria**:
+
 - All integration tests pass
 - Protect/restore roundtrip preserves content
 - Crash recovery validated
@@ -1700,12 +1744,14 @@ Ready to begin **Phase 2: Key Management**:
      ```
 
 **Acceptance Criteria**:
+
 - Interactive prompts display clearly
 - Context lines shown with syntax highlighting
 - User choices handled correctly
 - Can cancel operation cleanly
 
 **Testing Requirements**:
+
 - Manual testing: Visual inspection
 - Mock tests: Automated choice testing
 
@@ -1785,12 +1831,14 @@ Ready to begin **Phase 2: Key Management**:
      ```
 
 **Acceptance Criteria**:
+
 - Values stored as SHA256 hashes (never plaintext)
 - Patterns stored as regex strings
 - Allowlist persisted to JSON file
 - Fast lookup performance
 
 **Testing Requirements**:
+
 - Unit tests: Add, remove, check operations
 - Persistence tests: Save/load roundtrip
 
@@ -1839,11 +1887,13 @@ Ready to begin **Phase 2: Key Management**:
      ```
 
 **Acceptance Criteria**:
+
 - Commands work from CLI
 - Values and patterns can be added/removed
 - List shows all entries with descriptions
 
 **Testing Requirements**:
+
 - CLI tests: Command execution
 - Integration tests: End-to-end workflow
 
@@ -1893,11 +1943,13 @@ Ready to begin **Phase 2: Key Management**:
      ```
 
 **Acceptance Criteria**:
+
 - Allowlisted values not included in detections
 - Interactive mode can add to allowlist
 - Auto-allowlist works in interactive mode
 
 **Testing Requirements**:
+
 - Integration tests: Detection with allowlist
 - Validation: Allowlisted values ignored
 
@@ -1921,6 +1973,7 @@ Ready to begin **Phase 2: Key Management**:
    - [ ] Allowlist persists across sessions
 
 **Success Criteria**:
+
 - Interactive mode works smoothly
 - Allowlist effectively reduces false positives
 - All commands functional
@@ -1986,11 +2039,13 @@ Ready to begin **Phase 2: Key Management**:
      ```
 
 **Acceptance Criteria**:
+
 - All commands accessible from CLI
 - Help text clear and accurate
 - Commands work with various options
 
 **Testing Requirements**:
+
 - CLI tests: Each command with various arguments
 - Integration tests: Command combinations
 
@@ -2039,11 +2094,13 @@ Ready to begin **Phase 2: Key Management**:
    - Implementation: Copy example config to working directory
 
 **Acceptance Criteria**:
+
 - Config loads from YAML correctly
 - Default config works without .secret-guard.yml
 - Validation catches invalid config
 
 **Testing Requirements**:
+
 - Unit tests: Config loading, validation
 - Integration tests: Commands with custom config
 
@@ -2090,11 +2147,13 @@ Ready to begin **Phase 2: Key Management**:
    - Implementation: Template-based HTML generation
 
 **Acceptance Criteria**:
+
 - JSON output is valid JSON
 - HTML output renders correctly in browser
 - Reports include all relevant information
 
 **Testing Requirements**:
+
 - Unit tests: Report generation
 - Validation: JSON schema, HTML validity
 
@@ -2116,11 +2175,13 @@ Ready to begin **Phase 2: Key Management**:
    - Command: `secret-guard sessions repair <session-id>`
 
 **Acceptance Criteria**:
+
 - Repair detects corrupted sessions
 - Recovery successful when possible
 - Clear error messages when repair impossible
 
 **Testing Requirements**:
+
 - Integration tests: Corrupt sessions, test repair
 
 **Test File**: `tests/integration/test_session_repair.py`
@@ -2164,11 +2225,13 @@ Ready to begin **Phase 2: Key Management**:
    - Add: `detect_streaming()` method
 
 **Acceptance Criteria**:
+
 - Files > 10 MB processed via streaming
 - Memory usage stays bounded
 - Secrets spanning chunk boundaries detected
 
 **Testing Requirements**:
+
 - Integration tests: Large file (> 100 MB)
 - Memory profiling: Verify bounded memory
 
@@ -2198,6 +2261,7 @@ Ready to begin **Phase 2: Key Management**:
    - [ ] Large files handled
 
 **Success Criteria**:
+
 - All commands functional
 - Large file support working
 - Reports accurate
@@ -2255,6 +2319,7 @@ Ready to begin **Phase 2: Key Management**:
    - Cross-platform compatibility
 
 **Acceptance Criteria**:
+
 - >90% unit test coverage
 - All integration tests pass
 - Security tests pass
@@ -2298,6 +2363,7 @@ Ready to begin **Phase 2: Key Management**:
    - Include: Benchmarks, optimization tips
 
 **Acceptance Criteria**:
+
 - Benchmarks run successfully
 - Performance meets targets
 - Baselines documented
@@ -2364,6 +2430,7 @@ Ready to begin **Phase 2: Key Management**:
    - Provide: Sample configs for various use cases
 
 **Acceptance Criteria**:
+
 - All documentation complete
 - Examples tested and working
 - Documentation clear and accurate
@@ -2392,6 +2459,7 @@ Ready to begin **Phase 2: Key Management**:
    - Address issues
 
 **Acceptance Criteria**:
+
 - All workflows work end-to-end
 - Error handling robust
 - User feedback positive
@@ -2427,6 +2495,7 @@ Ready to begin **Phase 2: Key Management**:
    - Create GitHub release
 
 **Acceptance Criteria**:
+
 - Package installs cleanly
 - All release criteria met
 - Release published successfully
@@ -2460,6 +2529,7 @@ CLI (main entry point)
 ### Testing Checklist
 
 **Unit Tests** (>90% coverage):
+
 - [ ] scanner.py
 - [ ] detector.py
 - [ ] encryptor.py
@@ -2474,6 +2544,7 @@ CLI (main entry point)
 - [ ] All utilities
 
 **Integration Tests**:
+
 - [ ] Full protect/restore workflow
 - [ ] Crash recovery
 - [ ] Concurrent access
@@ -2484,6 +2555,7 @@ CLI (main entry point)
 - [ ] All CLI commands
 
 **Security Tests**:
+
 - [ ] Encryption roundtrips (property-based)
 - [ ] Key derivation strength
 - [ ] Parser fuzzing
@@ -2491,6 +2563,7 @@ CLI (main entry point)
 - [ ] Memory cleanup
 
 **Performance Tests**:
+
 - [ ] 10K file scan
 - [ ] 1K file protection
 - [ ] 500MB file streaming
@@ -2499,21 +2572,27 @@ CLI (main entry point)
 ### Common Issues and Solutions
 
 **Issue**: Keyring backend not available
+
 **Solution**: Falls back to file backend, prompts for master password
 
 **Issue**: Session corrupted after crash
+
 **Solution**: Run `secret-guard sessions repair <session-id>`
 
 **Issue**: File modified during active session
+
 **Solution**: Validation warning, user can restore from backup
 
 **Issue**: Lost encryption key
+
 **Solution**: Use emergency recovery: `secret-guard keys recover --emergency`
 
 **Issue**: Too many false positives
+
 **Solution**: Use interactive mode, build allowlist
 
 **Issue**: Large file memory issues
+
 **Solution**: Streaming automatically enabled for files > 10MB
 
 ### Implementation Tips
@@ -2529,6 +2608,7 @@ CLI (main entry point)
 ### Next Steps After v1.0
 
 Refer to "Future Considerations" in `audited_plan.md`:
+
 - Pattern auto-updates
 - Security audit by third party
 - Internationalization
