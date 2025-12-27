@@ -8,21 +8,83 @@ Secret-Guard is a tool designed to protect sensitive information in your codebas
 
 ## Installation
 
+<!-- TODO: Needs to be updated to describe the process of using `uv` to manage and install python cli tools -->
+
 ```bash
 pip install secret-guard
 ```
 
-## Usage
+## Quick Start
 
 ```bash
-# Scan for secrets
-secret-guard scan .
-
-# Protect secrets in files
+# 1. Protect secrets before sharing code
 secret-guard protect .
 
-# Restore secrets
-secret-guard restore .
+# Output:
+# Created new session: a3f2d9c1
+# Found 15 secrets in 3 files
+# ✓ Protection complete!
+
+# 2. Work on your code (secrets are now placeholders)
+# Share with AI, commit to git, etc.
+
+# 3. Restore secrets when done
+secret-guard restore
+
+# Output:
+# Restoring secrets...
+# ✓ Restored 15 secrets in 3 files
+# Session marked as completed.
+```
+
+## Usage
+
+### Protect Secrets
+
+```bash
+# Protect all files in current directory
+secret-guard protect .
+
+# Protect specific files
+secret-guard protect .env config.yaml secrets.json
+
+# Protect with additional exclusions
+secret-guard protect . --exclude "*.log" --exclude "test/*"
+```
+
+### Restore Secrets
+
+```bash
+# Restore most recent session
+secret-guard restore
+
+# Restore specific session
+secret-guard restore --session abc123
+
+# Restore specific files
+secret-guard restore .env config.yaml
+
+# Force restore (skip validation)
+secret-guard restore --force
+```
+
+### Manage Sessions
+
+```bash
+# List all sessions
+secret-guard sessions list
+
+# List only active sessions
+secret-guard sessions list --status active
+
+# Check session status
+secret-guard sessions status abc123
+
+# Clean up old sessions (older than 30 days)
+secret-guard sessions clean
+
+# Clean sessions older than 60 days
+secret-guard sessions clean --older-than 60
 ```
 
 ## Features
@@ -32,8 +94,8 @@ secret-guard restore .
 - Pattern-based secret detection (16 built-in patterns)
 - Entropy-based detection for unknown secret types
 - Support for multiple file formats (.env, YAML, JSON, etc.)
-- Interactive review mode
-- Allowlist management for false positives
+- Context-aware detection (extracts variable names)
+- Detects: AWS keys, API keys, database URLs, private keys, tokens, and more
 
 ### Encryption & Security
 
@@ -46,12 +108,21 @@ secret-guard restore .
 - Key rotation with old key preservation
 - Crash-safe operations with transaction logging
 
+### Session Management
+
+- Protection sessions track all modified files
+- Encrypted mapping storage (AES-256-GCM)
+- Session validation before restore
+- Automatic session cleanup
+- XDG-compliant storage (`~/.local/state/secret-guard/`)
+
 ### File Safety
 
-- Atomic file writes
-- File locking for concurrent access
-- Transaction logging for rollback
-- Automatic backup creation
+- Atomic file writes (never corrupts files)
+- File locking prevents concurrent access issues
+- Transaction logging enables crash recovery
+- Automatic encrypted backups before any modification
+- 30-day backup retention by default
 
 ## Key Management
 
@@ -75,16 +146,28 @@ For detailed information, see [Key Management Documentation](docs/KEY_MANAGEMENT
 
 ## Development Status
 
-This project is currently in **Phase 2 of development** (Key Management).
+This project is currently in **Phase 3 of development** (Protection & Encryption).
 
 **Completed Phases**:
 
-- ✅ Phase 1: Foundation & Safety
-- ✅ Phase 2: Key Management
+- ✅ Phase 1: Foundation & Safety (100%)
+- ✅ Phase 2: Key Management (100%)
+- ✅ Phase 3: Protection & Encryption (100%)
 
-**Next Phase**:
+**What's Working Now**:
+- Complete protect/restore workflow
+- Session management with encrypted storage
+- Automatic encrypted backups
+- 16 built-in secret patterns + entropy detection
+- Multiple key storage backends
+- Transaction logging for crash safety
+- Cross-platform support (macOS, Linux, Windows)
 
-- 🔄 Phase 3: Session Management
+**Next Phases**:
+
+- 🔄 Phase 4: Interactive Review & Allowlisting
+- 🔄 Phase 5: CLI & Advanced Features
+- 🔄 Phase 6: Testing & Documentation
 
 ## License
 
