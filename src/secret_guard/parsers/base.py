@@ -119,3 +119,36 @@ class Parser(ABC):
             List of file extensions (e.g., ['.env', '.env.local'])
         """
         pass
+
+
+def get_parser_for_file(filepath: str) -> Parser:
+    """
+    Get appropriate parser for a file based on its extension.
+
+    Args:
+        filepath: Path to file
+
+    Returns:
+        Parser instance appropriate for the file type
+
+    Note:
+        Returns GenericParser as fallback if no specific parser matches.
+    """
+    from secret_guard.parsers.env_parser import EnvParser
+    from secret_guard.parsers.yaml_parser import YamlParser
+    from secret_guard.parsers.json_parser import JsonParser
+    from secret_guard.parsers.generic_parser import GenericParser
+
+    # Try each parser in order
+    parsers = [
+        EnvParser(),
+        YamlParser(),
+        JsonParser(),
+    ]
+
+    for parser in parsers:
+        if parser.supports_file(filepath):
+            return parser
+
+    # Fallback to generic parser
+    return GenericParser()

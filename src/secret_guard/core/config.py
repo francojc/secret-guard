@@ -1,7 +1,9 @@
 """Configuration management for Secret-Guard."""
 
+import os
+from pathlib import Path
 from dataclasses import dataclass, field
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 
 
 @dataclass
@@ -58,3 +60,22 @@ class Config:
 def get_default_config() -> Config:
     """Return default configuration."""
     return Config()
+
+
+def load_config(config_path: Optional[str] = None) -> Config:
+    """
+    Load configuration from file or return default.
+
+    Args:
+        config_path: Path to configuration file (defaults to .secret-guard.yml)
+
+    Returns:
+        Config object with settings
+
+    Note:
+        For Phase 3, we use default config. Full config file loading
+        will be implemented in Phase 5.
+    """
+    # For Phase 3, always return default config
+    # Full YAML config loading will be implemented in Phase 5
+    return get_default_config()
