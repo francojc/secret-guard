@@ -1,6 +1,6 @@
 # Secret-Guard
 
-Protect secrets in your codebase for safe AI collaboration.
+Protect secrets in your codebase for safe collaboration.
 
 ## Description
 
@@ -8,10 +8,28 @@ Secret-Guard is a tool designed to protect sensitive information in your codebas
 
 ## Installation
 
-<!-- TODO: Needs to be updated to describe the process of using `uv` to manage and install python cli tools -->
+### Using uv (Recommended)
+
+The fastest way to install Secret-Guard is with [uv](https://github.com/astral-sh/uv):
+
+```bash
+# Install as a global CLI tool
+uv tool install secret-guard
+
+# Or add to a project
+uv add secret-guard
+```
+
+### Using pip
 
 ```bash
 pip install secret-guard
+```
+
+### Using pipx
+
+```bash
+pipx install secret-guard
 ```
 
 ## Quick Start
@@ -155,6 +173,7 @@ This project is currently in **Phase 3 of development** (Protection & Encryption
 - ✅ Phase 3: Protection & Encryption (100%)
 
 **What's Working Now**:
+
 - Complete protect/restore workflow
 - Session management with encrypted storage
 - Automatic encrypted backups

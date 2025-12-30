@@ -104,7 +104,13 @@ This audited plan addresses essential security and reliability concerns:
 ## Usage Documentation
 
 ```bash
-# Installation
+# Installation (recommended)
+uv tool install secret-guard
+
+# Or add to project
+uv add secret-guard
+
+# Alternative with pip
 pip install secret-guard
 
 # Initialize in a project (creates .secret-guard.yml config)

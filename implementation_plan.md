@@ -12,6 +12,12 @@ This implementation plan follows a **safety-first, incremental approach**:
 - **Fail safely** - Core safety mechanisms (locking, atomic writes, crash recovery) are non-negotiable
 - **Validate early** - Integration tests run after each phase, not just at the end
 
+### Development Environment
+
+**Package Manager**: This project uses [uv](https://github.com/astral-sh/uv) for dependency management. uv provides fast, reliable dependency resolution and virtual environment management. All commands in this document use uv unless otherwise specified.
+
+To install uv: `curl -LsSf https://astral.sh/uv/install.sh | sh` (or see [uv installation docs](https://github.com/astral-sh/uv))
+
 ### Phase Interdependencies
 
 ```
@@ -38,26 +44,47 @@ Phase 6: Testing & Documentation
 - Python 3.9 or higher
 - Git
 - System keyring access (for testing keyring backend)
-- Virtual environment tool (venv or conda)
+- [uv](https://github.com/astral-sh/uv) package manager (recommended)
 
 **Setup Steps**:
 
 ```bash
-# Clone/create repository
-mkdir secret-guard && cd secret-guard
-git init
+# Clone repository
+git clone https://github.com/francojc/secret-guard.git
+cd secret-guard
 
+# Install dependencies with uv (recommended)
+uv sync
+
+# This will:
+# - Create .venv virtual environment
+# - Install all project dependencies
+# - Install dev dependencies (pytest, black, ruff, mypy, etc.)
+# - Install secret-guard in editable mode
+
+# Activate virtual environment (optional, uv run works without activation)
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+
+# Verify installation
+uv run pytest --version
+uv run secret-guard --version
+```
+
+**Alternative with pip:**
+
+<details>
+<summary>Click to expand traditional pip setup</summary>
+
+```bash
 # Create virtual environment
-python3 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+python3 -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 
 # Install development dependencies
-pip install --upgrade pip
-pip install pytest pytest-cov hypothesis pytest-timeout pytest-xdist
-pip install black ruff mypy bandit safety
-pip install cryptography click pyyaml python-dotenv keyring pathspec
-pip install questionary rich filelock chardet
+pip install -e ".[dev]"
 ```
+
+</details>
 
 ### Pre-Implementation Checklist
 
@@ -66,7 +93,8 @@ Before starting Phase 1:
 - [x] Development environment configured
 - [x] Git repository initialized
 - [x] Virtual environment activated (.venv/)
-- [x] Core dependencies installed (86 packages)
+- [x] Dependencies installed via `uv sync`
+- [x] Development tools available (pytest, black, ruff, mypy, bandit, safety)
 - [x] Code editor configured with Python linting
 - [x] `conceptual_plan.md` reviewed and understood
 - [x] Project scaffold structure understood
