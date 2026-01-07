@@ -1,13 +1,15 @@
 """Secret detection engine using patterns and entropy analysis."""
 
 from dataclasses import dataclass
-from typing import List, TYPE_CHECKING
+from typing import List, Optional, TYPE_CHECKING
 
 from secret_guard.patterns.registry import PatternRegistry, Match
 from secret_guard.patterns import entropy
 
 if TYPE_CHECKING:
     from secret_guard.parsers.base import Parser
+    from secret_guard.core.allowlist import AllowlistManager
+    from secret_guard.interactive.review import InteractiveReviewer
 
 
 @dataclass
@@ -36,7 +38,8 @@ class SecretDetector:
         self,
         pattern_registry: PatternRegistry,
         entropy_threshold: float = 4.5,
-        min_entropy_length: int = 16
+        min_entropy_length: int = 16,
+        allowlist: Optional['AllowlistManager'] = None
     ):
         """
         Initialize secret detector.
@@ -45,15 +48,20 @@ class SecretDetector:
             pattern_registry: Registry of patterns to match
             entropy_threshold: Minimum entropy for high-entropy detection
             min_entropy_length: Minimum length for entropy-based detection
+            allowlist: Optional allowlist manager for filtering false positives
         """
         self.registry = pattern_registry
         self.entropy_threshold = entropy_threshold
         self.min_entropy_length = min_entropy_length
+        self.allowlist = allowlist
 
     def detect(
         self,
         content: str,
-        parser: 'Parser | None' = None
+        parser: 'Parser | None' = None,
+        filepath: str = "",
+        interactive: bool = False,
+        reviewer: Optional['InteractiveReviewer'] = None
     ) -> List[Detection]:
         """
         Detect secrets using patterns and entropy.
@@ -61,9 +69,12 @@ class SecretDetector:
         Args:
             content: Text content to scan
             parser: Optional parser for extracting context
+            filepath: Path to file being scanned (for interactive mode)
+            interactive: Whether to use interactive review
+            reviewer: Optional interactive reviewer (created if None and interactive=True)
 
         Returns:
-            List of Detection objects
+            List of Detection objects (confirmed if interactive)
         """
         detections = []
 
@@ -83,7 +94,50 @@ class SecretDetector:
 
         detections.extend(filtered_entropy)
 
+        # 3. Filter allowlisted values
+        if self.allowlist:
+            detections = self._filter_allowlisted(detections)
+
+        # 4. Interactive review
+        if interactive and detections:
+            if reviewer is None:
+                from secret_guard.interactive.review import InteractiveReviewer
+                reviewer = InteractiveReviewer()
+
+            confirmed, to_allowlist = reviewer.review_detections(
+                detections, filepath, content
+            )
+
+            # Add user-selected values to allowlist
+            if self.allowlist:
+                for detection in to_allowlist:
+                    self.allowlist.add_value(
+                        detection.matched_text,
+                        description=f"Added from {filepath}",
+                        pattern_name=detection.pattern_name
+                    )
+
+            detections = confirmed
+
         return detections
+
+    def _filter_allowlisted(self, detections: List[Detection]) -> List[Detection]:
+        """
+        Filter out detections that are in the allowlist.
+
+        Args:
+            detections: List of detections to filter
+
+        Returns:
+            Filtered list excluding allowlisted values
+        """
+        if not self.allowlist:
+            return detections
+
+        return [
+            det for det in detections
+            if not self.allowlist.is_allowlisted(det.matched_text)
+        ]
 
     def _create_detection_from_match(
         self,

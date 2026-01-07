@@ -34,6 +34,8 @@ pipx install secret-guard
 
 ## Quick Start
 
+### Basic Workflow
+
 ```bash
 # 1. Protect secrets before sharing code
 secret-guard protect .
@@ -55,6 +57,20 @@ secret-guard restore
 # Session marked as completed.
 ```
 
+### Interactive Mode (Recommended)
+
+```bash
+# Review each detection before protecting
+secret-guard protect . --interactive
+
+# For each detection, you can:
+# - Protect: Encrypt and replace with placeholder
+# - Ignore: Skip this detection (false positive)
+# - Allowlist: Add to allowlist (ignore in future scans)
+# - Skip file: Skip remaining detections in file
+# - Cancel: Abort the operation
+```
+
 ## Usage
 
 ### Protect Secrets
@@ -63,11 +79,17 @@ secret-guard restore
 # Protect all files in current directory
 secret-guard protect .
 
+# Interactive mode (review each detection)
+secret-guard protect . --interactive
+
 # Protect specific files
 secret-guard protect .env config.yaml secrets.json
 
 # Protect with additional exclusions
 secret-guard protect . --exclude "*.log" --exclude "test/*"
+
+# Use custom allowlist file
+secret-guard protect . --allowlist-path /path/to/allowlist.json
 ```
 
 ### Restore Secrets
@@ -105,6 +127,31 @@ secret-guard sessions clean
 secret-guard sessions clean --older-than 60
 ```
 
+### Manage Allowlist
+
+```bash
+# Add a specific value to allowlist (stored as hash)
+secret-guard allowlist add "test_api_key_123" -d "Test API key"
+
+# Add a regex pattern
+secret-guard allowlist add-pattern "test_.*_key" -d "Test keys"
+
+# List all allowlist entries
+secret-guard allowlist list
+
+# List only patterns
+secret-guard allowlist list --type pattern
+
+# Remove an entry
+secret-guard allowlist remove "abc123..."
+
+# Show statistics
+secret-guard allowlist stats
+
+# Clear all entries (with confirmation)
+secret-guard allowlist clear
+```
+
 ## Features
 
 ### Secret Detection
@@ -114,6 +161,16 @@ secret-guard sessions clean --older-than 60
 - Support for multiple file formats (.env, YAML, JSON, etc.)
 - Context-aware detection (extracts variable names)
 - Detects: AWS keys, API keys, database URLs, private keys, tokens, and more
+
+### Interactive Review & Allowlisting (NEW in Phase 4)
+
+- **Interactive mode**: Review each detection before protecting
+- **Rich terminal UI**: Syntax-highlighted code context with line numbers
+- **Smart allowlisting**: SHA256 hash-based value storage (never stores plaintext)
+- **Pattern support**: Regex patterns for flexible false positive filtering
+- **Persistent**: Allowlist survives across sessions
+- **Five actions**: Protect, ignore, allowlist, skip file, or cancel
+- **Visual feedback**: Progress tracking and colored confidence levels
 
 ### Encryption & Security
 
@@ -164,17 +221,20 @@ For detailed information, see [Key Management Documentation](docs/KEY_MANAGEMENT
 
 ## Development Status
 
-This project is currently in **Phase 3 of development** (Protection & Encryption).
+This project is currently in **Phase 4 of development** (Interactive Review & Allowlisting).
 
 **Completed Phases**:
 
 - ✅ Phase 1: Foundation & Safety (100%)
 - ✅ Phase 2: Key Management (100%)
 - ✅ Phase 3: Protection & Encryption (100%)
+- ✅ Phase 4: Interactive Review & Allowlisting (100%)
 
 **What's Working Now**:
 
 - Complete protect/restore workflow
+- **Interactive review mode with rich terminal UI**
+- **Allowlist management for false positive suppression**
 - Session management with encrypted storage
 - Automatic encrypted backups
 - 16 built-in secret patterns + entropy detection
@@ -182,9 +242,15 @@ This project is currently in **Phase 3 of development** (Protection & Encryption
 - Transaction logging for crash safety
 - Cross-platform support (macOS, Linux, Windows)
 
+**Current Metrics**:
+
+- **297+ tests passing** (72 new in Phase 4)
+- **Test coverage**: 16% overall, 87-100% on new modules
+- **~7,400 lines of code** across 38 Python files
+- **5 CLI command groups**: protect, restore, sessions, allowlist, main
+
 **Next Phases**:
 
-- 🔄 Phase 4: Interactive Review & Allowlisting
 - 🔄 Phase 5: CLI & Advanced Features
 - 🔄 Phase 6: Testing & Documentation
 

@@ -10,6 +10,7 @@ import click
 from secret_guard.commands.protect import protect
 from secret_guard.commands.restore import restore
 from secret_guard.commands.sessions import sessions
+from secret_guard.commands.allowlist import allowlist
 
 
 @click.group()
@@ -47,6 +48,7 @@ def cli():
 cli.add_command(protect)
 cli.add_command(restore)
 cli.add_command(sessions)
+cli.add_command(allowlist)
 
 
 def main():

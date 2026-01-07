@@ -40,7 +40,17 @@ from secret_guard.utils.file_utils import atomic_write
     '--session-id',
     help='Use existing session ID (default: create new session)'
 )
-def protect(paths, exclude, session_id):
+@click.option(
+    '--interactive',
+    '-i',
+    is_flag=True,
+    help='Interactively review each detection before protecting'
+)
+@click.option(
+    '--allowlist-path',
+    help='Path to allowlist file (default: ~/.local/state/secret-guard/allowlist.json)'
+)
+def protect(paths, exclude, session_id, interactive, allowlist_path):
     """
     Protect secrets in files by replacing them with encrypted placeholders.
 
@@ -56,11 +66,17 @@ def protect(paths, exclude, session_id):
         # Protect specific files
         secret-guard protect .env config.yaml
 
+        # Interactive review (confirm each detection)
+        secret-guard protect . --interactive
+
         # Protect with additional exclusions
         secret-guard protect . --exclude "*.log" --exclude "test/*"
 
         # Add to existing session
         secret-guard protect new-file.env --session-id abc123
+
+        # Use custom allowlist file
+        secret-guard protect . --allowlist-path /path/to/allowlist.json
     """
     # Load configuration
     try:
@@ -87,12 +103,22 @@ def protect(paths, exclude, session_id):
         for pattern in BUILTIN_PATTERNS:
             pattern_registry.register(pattern)
 
+        # Allowlist (if enabled)
+        allowlist_manager = None
+        if interactive or allowlist_path:
+            from secret_guard.core.allowlist import AllowlistManager
+            from secret_guard.commands.allowlist import get_default_allowlist_path
+
+            path = allowlist_path or get_default_allowlist_path()
+            allowlist_manager = AllowlistManager(path)
+
         # Core components
         scanner = FileScanner(config)
         detector = SecretDetector(
             pattern_registry,
             entropy_threshold=config.entropy.get('threshold', 4.5),
-            min_entropy_length=config.entropy.get('min_length', 16)
+            min_entropy_length=config.entropy.get('min_length', 16),
+            allowlist=allowlist_manager
         )
         encryptor = Encryptor(key_manager)
         session_manager = SessionManager(key_manager=key_manager)
@@ -147,8 +173,20 @@ def protect(paths, exclude, session_id):
                     # Get appropriate parser
                     parser = get_parser_for_file(file_info.path)
 
-                    # Detect secrets
-                    detections = detector.detect(content, parser)
+                    # Detect secrets (with optional interactive review)
+                    try:
+                        detections = detector.detect(
+                            content,
+                            parser,
+                            filepath=file_info.path,
+                            interactive=interactive
+                        )
+                    except Exception as e:
+                        # Handle interactive abort
+                        if "abort" in str(e).lower() or "cancel" in str(e).lower():
+                            click.echo(f"\n[!] Interactive review cancelled by user")
+                            raise click.Abort()
+                        raise
 
                     if not detections:
                         continue  # No secrets found
