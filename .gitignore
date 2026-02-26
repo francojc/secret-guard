@@ -31,3 +31,8 @@ htmlcov/
 *.swo
 .DS_Store
 .aider*
+
+# Project management
+logs/
+!logs/.gitkeep
+specs/drafts/
