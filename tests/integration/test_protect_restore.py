@@ -118,6 +118,22 @@ def setup_key_manager(temp_storage, monkeypatch):
         mock_get_key_manager
     )
 
+    # Redirect SessionManager and BackupManager to temp storage so tests
+    # don't read/write the real ~/.local/state/secret-guard directory.
+    # The default path methods ignore XDG_STATE_HOME on macOS (Darwin),
+    # so env-var monkeypatching alone is insufficient.
+    session_storage = str(temp_storage / "sessions_root")
+    backup_storage = str(temp_storage / "backups")
+
+    monkeypatch.setattr(
+        'secret_guard.core.session.SessionManager._get_default_storage_path',
+        lambda self: session_storage
+    )
+    monkeypatch.setattr(
+        'secret_guard.storage.backup.BackupManager._get_default_backup_path',
+        lambda self: backup_storage
+    )
+
     return MockKeyringBackend()
 
 
